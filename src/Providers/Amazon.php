@@ -51,13 +51,42 @@ class Amazon extends Provider
         ]);
     }
 
-    public function suggestions(Registration $registration, $user, string $token)
+    public function pkceEnabled(): bool
     {
-        /** @var AmazonResourceOwner $user */
-        $this->verifyEmail($email = $user->getEmail());
+        return false;
+    }
+
+    /**
+     * @param AmazonResourceOwner $user
+     */
+    public function suggestions(Registration $registration, mixed $user, string $token): void
+    {
+        $email = $this->getProviderVerifiedEmail($user, $token);
+
+        $this->verifyEmail($email);
 
         $registration
-            ->provideTrustedEmail($email)
+            ->provideTrustedEmail((string) $email)
             ->setPayload($user->toArray());
+    }
+
+    /**
+     * Amazon's profile has no avatar.
+     *
+     * @param AmazonResourceOwner $user
+     */
+    public function avatarUrl(mixed $user, string $token): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Amazon's profile has no verification flag: the address is trusted, as this provider always has been.
+     *
+     * @param AmazonResourceOwner $user
+     */
+    public function getProviderVerifiedEmail(mixed $user, string $token): ?string
+    {
+        return $user->getEmail() ?: null;
     }
 }

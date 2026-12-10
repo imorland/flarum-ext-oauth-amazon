@@ -17,8 +17,8 @@
     },
     "require": {
         "flarum/core": "^2.0.0",
-        "fof/oauth": "^1.3.0",
-        "luchianenco/oauth2-amazon": "^2.0"
+        "fof/oauth": "^2.0.0",
+        "luchianenco/oauth2-amazon": "^3.0"
     },
     "authors": [
         {
@@ -40,6 +40,52 @@
                 "backgroundColor": "#0072e3",
                 "color": "#fff"
             }
+        },
+        "flarum-cli": {
+            "modules": {
+                "phpstan": true,
+                "backendTesting": true,
+                "githubActions": true,
+                "gitConf": true,
+                "typescript": true,
+                "prettier": true,
+                "editorConfig": true,
+                "styleci": true
+            }
+        },
+        "branch-alias": {
+            "dev-2.x": "2.x-dev"
+        }
+    },
+    "scripts": {
+        "analyse:phpstan": "phpstan analyse",
+        "clear-cache:phpstan": "phpstan clear-result-cache",
+        "test": [
+            "@test:unit",
+            "@test:integration"
+        ],
+        "test:unit": "phpunit -c tests/phpunit.unit.xml",
+        "test:unit:filter": "phpunit -c tests/phpunit.unit.xml --filter",
+        "test:integration": "phpunit -c tests/phpunit.integration.xml",
+        "test:integration:filter": "phpunit -c tests/phpunit.integration.xml --filter",
+        "test:setup": "@php tests/integration/setup.php"
+    },
+    "scripts-descriptions": {
+        "analyse:phpstan": "Run static analysis",
+        "test": "Runs all tests.",
+        "test:unit": "Runs all unit tests.",
+        "test:unit:filter": "Runs unit tests whose name matches: composer test:unit:filter -- ClassName",
+        "test:integration": "Runs all integration tests.",
+        "test:integration:filter": "Runs integration tests whose name matches: composer test:integration:filter -- ClassName",
+        "test:setup": "Sets up a database for use with integration tests. Execute this only once."
+    },
+    "require-dev": {
+        "flarum/phpstan": "^2.0",
+        "flarum/testing": "^2.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IanM\\OAuthAmazon\\Tests\\": "tests/"
         }
     }
 }
