@@ -12,16 +12,12 @@
 namespace IanM\OAuthAmazon\Tests\integration;
 
 use Dflydev\FigCookies\SetCookies;
-use Flarum\Http\AccessToken;
 use Flarum\Settings\SettingsRepositoryInterface;
 use IanM\OAuthAmazon\Providers\Amazon;
 use IanM\OAuthAmazon\Tests\fixtures\AmazonWithFakeApi;
 use IanM\OAuthAmazon\Tests\fixtures\FakeAmazonApi;
 use Psr\Http\Message\ResponseInterface;
 
-/**
- * Runs the Login with Amazon round trip through fof/oauth's controller against {@see FakeAmazonApi}.
- */
 trait PerformsAmazonLogin
 {
     protected function enableAmazon(): void
@@ -45,9 +41,6 @@ trait PerformsAmazonLogin
         return $api;
     }
 
-    /**
-     * Start the log-in as a guest, then return Amazon's callback with the state it was sent.
-     */
     protected function amazonCallback(string $returnTo = '/', ?string $state = null): ResponseInterface
     {
         $init = $this->send($this->request('GET', '/auth/amazon')->withQueryParams(['returnTo' => $returnTo]));
@@ -63,9 +56,6 @@ trait PerformsAmazonLogin
         );
     }
 
-    /**
-     * Start linking Amazon from `$userId`'s account, then return Amazon's callback.
-     */
     protected function amazonLinkCallback(int $userId): ResponseInterface
     {
         $init = $this->requestAsUser(
@@ -84,24 +74,21 @@ trait PerformsAmazonLogin
             $this->request('GET', '/auth/amazon')
                 ->withQueryParams(['code' => 'the-code', 'state' => $query['state']])
                 ->withCookieParams(array_merge($init->getCookieParams(), $this->cookiesFrom($response)))
-                ->withAttribute('bypassCsrfToken', true)
         );
     }
 
     /**
-     * The user the response logs in through its remember cookie, or null if it logs nobody in.
+     * The user the forum sees on the next request made with the response's cookies, or null for a guest.
      */
     protected function loggedInUserId(ResponseInterface $response): ?int
     {
-        foreach ($this->cookiesFrom($response) as $name => $value) {
-            if (str_ends_with($name, '_remember') && $value !== '') {
-                $userId = AccessToken::query()->where('token', $value)->value('user_id');
+        $next = $this->send($this->request('GET', '/api')->withCookieParams($this->cookiesFrom($response)));
 
-                return $userId === null ? null : (int) $userId;
-            }
-        }
+        $this->assertSame(200, $next->getStatusCode());
 
-        return null;
+        $actor = json_decode((string) $next->getBody(), true)['data']['relationships']['actor']['data'] ?? null;
+
+        return $actor === null ? null : (int) $actor['id'];
     }
 
     /**

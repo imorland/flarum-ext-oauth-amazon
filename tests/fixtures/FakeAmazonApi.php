@@ -16,9 +16,6 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 
-/**
- * Answers Login with Amazon's token and profile endpoints in place of api.amazon.com, and records each request.
- */
 class FakeAmazonApi
 {
     /** @var RequestInterface[] */

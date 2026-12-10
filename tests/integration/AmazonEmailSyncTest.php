@@ -19,9 +19,6 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\Attributes\Test;
 
-/**
- * fof/oauth's "Update email address from provider" for a member who logs in with a linked Amazon account.
- */
 class AmazonEmailSyncTest extends TestCase
 {
     use RetrievesAuthorizedUsers;
@@ -103,6 +100,7 @@ class AmazonEmailSyncTest extends TestCase
         $response = $this->amazonCallback();
 
         $this->assertSame(3, $this->loggedInUserId($response));
+        $this->assertSame('linked@machine.local', User::find(3)->email);
         $this->assertSame([], $this->mailTo($logs, 'new@example.com'));
         $this->assertSame([], $this->mailTo($logs, 'linked@machine.local'));
     }
@@ -114,8 +112,9 @@ class AmazonEmailSyncTest extends TestCase
         $this->fakeAmazon(['user_id' => 'amzn1.account.LINKED', 'name' => 'Linked', 'email' => 'linked@machine.local']);
         $logs = $this->captureLogs();
 
-        $this->amazonCallback();
+        $response = $this->amazonCallback();
 
+        $this->assertSame(3, $this->loggedInUserId($response));
         $this->assertSame([], $this->mailTo($logs, 'linked@machine.local'));
     }
 }

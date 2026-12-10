@@ -69,7 +69,7 @@ class AmazonCallbackTest extends TestCase
         $this->assertSame('the-code', $form['code'] ?? null);
         $this->assertSame('the-client-id', $form['client_id'] ?? null);
         $this->assertSame('the-client-secret', $form['client_secret'] ?? null);
-        $this->assertStringEndsWith('/auth/amazon', $form['redirect_uri'] ?? '');
+        $this->assertSame('http://localhost/auth/amazon', $form['redirect_uri'] ?? null);
 
         $this->assertSame('GET', $profileRequest->getMethod());
         $this->assertSame('https://api.amazon.com/user/profile?access_token='.urlencode('Atza|access-token'), (string) $profileRequest->getUri());
@@ -145,10 +145,11 @@ class AmazonCallbackTest extends TestCase
     #[Test]
     public function a_profile_without_an_email_is_refused(): void
     {
-        $this->fakeAmazon(['user_id' => 'amzn1.account.NEW', 'name' => 'No Email']);
+        $api = $this->fakeAmazon(['user_id' => 'amzn1.account.NEW', 'name' => 'No Email']);
 
         $response = $this->amazonCallback();
 
+        $this->assertCount(2, $api->requests);
         $this->assertSame(401, $response->getStatusCode());
         $this->assertStringContainsString('text/html', $response->getHeaderLine('Content-Type'));
         $this->assertNull($this->loggedInUserId($response));

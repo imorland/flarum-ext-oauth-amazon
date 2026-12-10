@@ -16,7 +16,7 @@ use IanM\OAuthAmazon\Providers\Amazon;
 use League\OAuth2\Client\Provider\AbstractProvider;
 
 /**
- * The real provider, with only the HTTP client of the Amazon client it builds swapped for {@see FakeAmazonApi}.
+ * Keeps the provider's own client configuration under test; only the transport is faked.
  */
 class AmazonWithFakeApi extends Amazon
 {

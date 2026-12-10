@@ -44,7 +44,7 @@ class AmazonLoginTest extends TestCase
         $this->assertSame('www.amazon.com', $url['host'] ?? null);
         $this->assertSame('/ap/oa', $url['path'] ?? null);
         $this->assertSame('the-client-id', $query['client_id'] ?? null);
-        $this->assertStringEndsWith('/auth/amazon', $query['redirect_uri'] ?? '');
+        $this->assertSame('http://localhost/auth/amazon', $query['redirect_uri'] ?? null);
         $this->assertNotEmpty($query['state'] ?? null);
     }
 
