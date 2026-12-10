@@ -1,6 +1,3 @@
-import app from 'flarum/admin/app';
-import { ConfigureWithOAuthPage } from '@fof-oauth'; // @TODO: import from `ext:vendor/extension/module-path` format.
+export { default as extend } from './extend';
 
-app.initializers.add('ianm/oauth-amazon', () => {
-  app.registry.for('ianm-oauth-amazon').registerPage(ConfigureWithOAuthPage);
-});
+// @TODO: import from `ext:vendor/extension/module-path` format.
