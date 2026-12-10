@@ -2,7 +2,11 @@
     "name": "ianm/oauth-amazon",
     "description": "Log in to your Flarum forum with Amazon",
     "keywords": [
-        "flarum", "amazon", "sso", "oauth", "login"
+        "flarum",
+        "amazon",
+        "sso",
+        "oauth",
+        "login"
     ],
     "type": "flarum-extension",
     "license": "MIT",
@@ -12,7 +16,7 @@
         "forum": "https://discuss.flarum.org/d/29191"
     },
     "require": {
-        "flarum/core": "^1.2.0",
+        "flarum/core": "^2.0.0",
         "fof/oauth": "^1.3.0",
         "luchianenco/oauth2-amazon": "^2.0"
     },
