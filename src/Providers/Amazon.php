@@ -66,7 +66,7 @@ class Amazon extends Provider
         $this->verifyEmail($email);
 
         $registration
-            ->provideTrustedEmail((string) $email)
+            ->provideTrustedEmail($email)
             ->setPayload($user->toArray());
     }
 
@@ -81,7 +81,7 @@ class Amazon extends Provider
     }
 
     /**
-     * Amazon's profile has no verification flag: the address is trusted, as this provider always has been.
+     * Amazon's profile has no verification flag; the address is trusted.
      *
      * @param AmazonResourceOwner $user
      */

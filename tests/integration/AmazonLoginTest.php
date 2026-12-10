@@ -68,8 +68,11 @@ class AmazonLoginTest extends TestCase
 
         $response = $this->send($this->request('GET', '/api'));
 
-        $providers = json_decode((string) $response->getBody(), true)['data']['attributes']['fof-oauth'] ?? [];
+        $this->assertSame(200, $response->getStatusCode());
 
+        $providers = json_decode((string) $response->getBody(), true)['data']['attributes']['fof-oauth'] ?? null;
+
+        $this->assertIsArray($providers);
         $this->assertNotContains('amazon', array_column($providers, 'name'));
     }
 }
