@@ -24,5 +24,5 @@ return [
 
     new Extend\Locales(__DIR__.'/locale'),
 
-    (new OAuthExtend\RegisterProvider(Amazon::class)),
+    new OAuthExtend\RegisterProvider(Amazon::class),
 ];
