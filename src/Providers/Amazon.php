@@ -37,7 +37,7 @@ class Amazon extends Provider
     public function fields(): array
     {
         return [
-            'client_id'     => 'required',
+            'client_id' => 'required',
             'client_secret' => 'required',
         ];
     }
@@ -45,9 +45,9 @@ class Amazon extends Provider
     public function provider(string $redirectUri): AbstractProvider
     {
         return $this->provider = new AmazonProvider([
-            'clientId'     => $this->getSetting('client_id'),
+            'clientId' => $this->getSetting('client_id'),
             'clientSecret' => $this->getSetting('client_secret'),
-            'redirectUri'  => $redirectUri,
+            'redirectUri' => $redirectUri,
         ]);
     }
 

@@ -82,7 +82,7 @@ class AmazonTest extends TestCase
     public function client_uses_the_configured_credentials_and_redirect_uri(): void
     {
         $client = $this->amazon([
-            'fof-oauth.amazon.client_id'     => 'the-client-id',
+            'fof-oauth.amazon.client_id' => 'the-client-id',
             'fof-oauth.amazon.client_secret' => 'the-client-secret',
         ])->provider('https://forum.example.com/auth/amazon');
 
