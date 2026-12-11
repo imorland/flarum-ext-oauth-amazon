@@ -3,18 +3,42 @@ name: Notify Flarum on Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an already published release
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      metadata: ${{ steps.lookup.outputs.metadata }}
+    steps:
+      - name: Read the published release
+        id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          release=$(gh release view --json tagName,isDraft,body,url,author -- "$RELEASE_TAG")
+          metadata=$(jq -ce --arg tag "$RELEASE_TAG" 'select(.tagName == $tag and .isDraft == false)' <<< "$release")
+          printf 'metadata=%s\n' "$metadata" >> "$GITHUB_OUTPUT"
+
   notify-flarum:
-    permissions:
-      contents: read
-    uses: FriendsOfFlarum/extension-releases/.github/workflows/REUSABLE_flarum-release-notification.yml@2.x
+    needs: release
+    uses: FriendsOfFlarum/extension-releases/.github/workflows/REUSABLE_flarum-release-notification.yml@acef81b3dce701c3adedd50e1dd6ba6d4e3eb93f # 2.x
     with:
-      changelog: ${{ github.event.release.body || '' }}
-      tag_name: ${{ github.event.release.tag_name }}
-      release_url: ${{ github.event.release.html_url }}
-      author: ${{ github.event.release.author.login || github.actor || '' }}
-      ref: ${{ github.ref }}
+      changelog: ${{ fromJSON(needs.release.outputs.metadata).body || '' }}
+      tag_name: ${{ fromJSON(needs.release.outputs.metadata).tagName }}
+      release_url: ${{ fromJSON(needs.release.outputs.metadata).url }}
+      author: ${{ fromJSON(needs.release.outputs.metadata).author.login || github.actor || '' }}
+      ref: ${{ format('refs/tags/{0}', fromJSON(needs.release.outputs.metadata).tagName) }}
       flarum_hostname: discuss.flarum.org
     secrets:
       flarum_api_token: ${{ secrets.FLARUM_EXTENSION_UPDATES_API_TOKEN }}
