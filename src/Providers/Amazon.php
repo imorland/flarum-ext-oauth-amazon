@@ -37,7 +37,7 @@ class Amazon extends Provider
     public function fields(): array
     {
         return [
-            'client_id'     => 'required',
+            'client_id' => 'required',
             'client_secret' => 'required',
         ];
     }
@@ -45,19 +45,48 @@ class Amazon extends Provider
     public function provider(string $redirectUri): AbstractProvider
     {
         return $this->provider = new AmazonProvider([
-            'clientId'     => $this->getSetting('client_id'),
+            'clientId' => $this->getSetting('client_id'),
             'clientSecret' => $this->getSetting('client_secret'),
-            'redirectUri'  => $redirectUri,
+            'redirectUri' => $redirectUri,
         ]);
     }
 
-    public function suggestions(Registration $registration, $user, string $token)
+    public function pkceEnabled(): bool
     {
-        /** @var AmazonResourceOwner $user */
-        $this->verifyEmail($email = $user->getEmail());
+        return false;
+    }
+
+    /**
+     * @param AmazonResourceOwner $user
+     */
+    public function suggestions(Registration $registration, mixed $user, string $token): void
+    {
+        $email = $this->getProviderVerifiedEmail($user, $token);
+
+        $this->verifyEmail($email);
 
         $registration
             ->provideTrustedEmail($email)
             ->setPayload($user->toArray());
+    }
+
+    /**
+     * Amazon's profile has no avatar.
+     *
+     * @param AmazonResourceOwner $user
+     */
+    public function avatarUrl(mixed $user, string $token): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Amazon's profile has no verification flag; the address is trusted.
+     *
+     * @param AmazonResourceOwner $user
+     */
+    public function getProviderVerifiedEmail(mixed $user, string $token): ?string
+    {
+        return $user->getEmail() ?: null;
     }
 }
